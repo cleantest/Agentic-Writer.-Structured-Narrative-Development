@@ -1,461 +1,225 @@
 # Project Summary
 
-## AI Story Co-Creation System - Frontend
+## AI Story Co-Creation System (Current Build)
 
-### Project Type
-Dissertation research project on age-adaptive and ethically constrained narrative generation
-
-### Purpose
-Provide a clean, research-grade interface for human-AI collaborative storytelling that preserves human authorship and creative control.
+This document summarizes the current project state for dissertation reporting.
+It now reflects the **full working implementation**, including authentication,
+MongoDB Atlas persistence, provider routing, age-policy enforcement, and PDF export.
 
 ---
 
-## Quick Facts
+## 1) Project Purpose
 
-- **Framework:** Next.js 14 with App Router
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **State Management:** Custom React hooks
-- **Backend:** FastAPI (separate service)
-- **Lines of Code:** ~1,500 (excluding dependencies)
-- **Components:** 5 main UI components
-- **API Endpoints:** 3 (outline, scene, revise)
+Build and evaluate a human-AI co-writing platform where:
+
+- Users remain in creative control.
+- AI supports outline, scene generation, and revision.
+- Content policy is enforced through age-aware rules.
 
 ---
 
-## What This System Does
+## 2) Technology Snapshot
 
-### For Users
-1. Enter a story idea with age band and genre
-2. Get AI-generated story outline with structured beats
-3. Generate scenes one at a time
-4. Edit scenes directly or request AI revisions
-5. Control pacing, tone, and vocabulary through feedback
-6. Build complete stories iteratively
-
-### For Researchers
-- Clean codebase for academic review
-- Clear separation of human and AI contributions
-- Structured workflow for studying co-creation
-- Type-safe implementation for reliability
-- Extensible architecture for future research
+- **Frontend:** Next.js 14, TypeScript, Tailwind CSS
+- **Backend:** FastAPI, Pydantic, Motor (MongoDB)
+- **Storage:** MongoDB Atlas (`users` collection)
+- **Auth:** JWT Bearer tokens
+- **LLM Access:**
+  - OpenRouter for standard model paths
+  - Venice direct endpoint for `venice/...` model paths
+- **Export:** Client-side PDF via `jspdf`
 
 ---
 
-## Key Features
+## 3) What Users Can Do
 
-### User-Facing
-- ✅ Age-adaptive content (7-9, 10-12, 13-15, 16+)
-- ✅ Multiple genres (fantasy, mystery, sci-fi, adventure, realistic)
-- ✅ Structured story beats
-- ✅ Editable scene text
-- ✅ Granular revision controls
-- ✅ Clear visual feedback
-- ✅ Error handling
-
-### Technical
-- ✅ Full TypeScript coverage
-- ✅ Modular component architecture
-- ✅ Custom state management
-- ✅ RESTful API integration
-- ✅ Responsive design
-- ✅ Accessibility support
-- ✅ Clean code structure
+1. Register/sign in using Gmail and age.
+2. Access protected writing workspace.
+3. Generate story outline and beats from seed prompt.
+4. Generate scenes iteratively.
+5. Revise scenes via structured feedback.
+6. Export generated content as PDF.
 
 ---
 
-## File Structure
+## 4) System Features (Implemented)
 
-```
+### Authentication and Access
+
+- Register: name, age, Gmail, password
+- Login: existing user validation
+- Session hydration via `/auth/me`
+- Guarded workspace route (`/`)
+
+### Content Policy
+
+- `gore` and `erotic` restricted to users aged **16+**
+- Enforced both:
+  - Frontend visibility filtering
+  - Backend authorization/policy check
+
+### Generation Pipeline
+
+- Single-model pipeline architecture with model selection by genre
+- Scene word cap set to ~1200 words
+- Adult genres use adult model path (Venice)
+- Revision for adult genres also routed to adult/Venice model
+
+### Usability
+
+- Error banners and loading states
+- New story reset flow
+- PDF export button in workspace header
+
+---
+
+## 5) Frontend Structure (Current)
+
+```text
 frontend/
-├── app/                          # Next.js App Router
-│   ├── page.tsx                 # Main entry point
-│   ├── layout.tsx               # Root layout
-│   └── globals.css              # Global styles
-│
-├── components/                   # React components
-│   ├── StorySetupForm.tsx       # Story configuration (age, genre, seed)
-│   ├── OutlineViewer.tsx        # Outline and beats display
-│   ├── SceneWriter.tsx          # Scene editing interface
-│   ├── RevisionPanel.tsx        # Revision feedback controls
-│   └── StoryWorkspace.tsx       # Main orchestration component
-│
-├── lib/                         # Utilities
-│   ├── api.ts                   # API client for backend
-│   └── storyState.ts            # State management helpers
-│
-├── types/                       # TypeScript definitions
-│   └── story.ts                 # Core type definitions
-│
-├── hooks/                       # Custom React hooks
-│   └── useStoryState.ts         # Story state management
-│
-├── README.md                    # Full documentation
-├── QUICKSTART.md                # 5-minute setup guide
-├── ARCHITECTURE.md              # Detailed architecture docs
-├── WORKFLOW.md                  # User workflow documentation
-├── PROJECT_SUMMARY.md           # This file
-│
-├── package.json                 # Dependencies
-├── tsconfig.json                # TypeScript config
-├── tailwind.config.ts           # Tailwind config
-├── next.config.mjs              # Next.js config
-├── postcss.config.mjs           # PostCSS config
-├── .env.example                 # Environment template
-└── .gitignore                   # Git ignore rules
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx                 # guarded workspace
+│   ├── login/page.tsx           # sign in / sign up
+│   └── globals.css
+├── components/
+│   ├── Providers.tsx
+│   ├── AuthGuard.tsx
+│   ├── StoryWorkspace.tsx
+│   ├── StorySetupForm.tsx
+│   ├── OutlineViewer.tsx
+│   ├── SceneWriter.tsx
+│   └── RevisionPanel.tsx
+├── contexts/
+│   └── AuthContext.tsx
+├── hooks/
+│   └── useStoryState.ts
+├── lib/
+│   ├── api.ts
+│   ├── authStorage.ts
+│   └── storyState.ts
+└── types/
+    ├── story.ts
+    └── auth.ts
 ```
 
 ---
 
-## Installation & Setup
+## 6) Backend Structure (Current)
 
-### Prerequisites
-- Node.js 18+
-- npm or yarn
-- FastAPI backend running
-
-### Quick Start
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Open `http://localhost:3000`
-
----
-
-## API Integration
-
-### Backend Endpoints
-```
-GET  /health              # Health check
-POST /generate/outline    # Generate story outline
-POST /generate/scene      # Generate specific scene
-POST /revise/scene        # Revise scene with feedback
-```
-
-### Configuration
-Set in `.env`:
-```
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```text
+backend/
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   ├── database.py
+│   ├── auth/
+│   │   ├── deps.py
+│   │   └── security.py
+│   ├── routers/
+│   │   └── auth.py
+│   ├── services/
+│   │   ├── user_service.py
+│   │   ├── story_service.py
+│   │   └── orchestration_service.py
+│   ├── pipelines/
+│   │   └── single_model_pipeline.py
+│   ├── providers/
+│   │   └── openrouter_provider.py
+│   ├── policies/
+│   │   └── genre_access.py
+│   └── models/
+│       ├── api_models.py
+│       ├── user_models.py
+│       └── pipeline_models.py
+└── .env
 ```
 
 ---
 
-## Component Responsibilities
+## 7) Frontend–Backend Communication
 
-### StorySetupForm
-- Captures age band, genre, seed idea
-- Validates input
-- Triggers outline generation
+### Public Endpoints
 
-### OutlineViewer
-- Displays generated outline
-- Shows structured story beats
-- Initiates scene generation
+- `GET /health`
+- `POST /auth/register`
+- `POST /auth/login`
 
-### SceneWriter
-- Displays scene content
-- Allows direct editing
-- Triggers next scene generation
+### Authenticated Endpoints (Bearer token)
 
-### RevisionPanel
-- Captures revision feedback (pacing, tone, vocabulary)
-- Displays revised text
-- Allows revision acceptance
+- `GET /auth/me`
+- `POST /generate/outline`
+- `POST /generate/scene`
+- `POST /revise/scene`
 
-### StoryWorkspace
-- Orchestrates all components
-- Manages layout
-- Handles errors and loading states
+### Request Flow
+
+1. Frontend auth call -> backend validates user -> returns JWT.
+2. Frontend stores token and calls `/auth/me`.
+3. Story calls include bearer token.
+4. Backend validates token, loads user, applies policy, then runs pipeline.
 
 ---
 
-## State Management
+## 8) Environment & Model Configuration
 
-### Story State Structure
-```typescript
-{
-  age_band: '7-9' | '10-12' | '13-15' | '16+' | null
-  genre: 'fantasy' | 'mystery' | 'sci-fi' | 'adventure' | 'realistic' | null
-  seed: string
-  outline: string | null
-  beats: StoryBeat[]
-  scene_number: number
-  scene_text: string | null
-  revised_text: string | null
-  feedback: Feedback | null
-}
-```
+### Backend `.env` (core)
 
-### State Actions
-- `updateSetup()` - Set story parameters
-- `handleGenerateOutline()` - Generate outline
-- `handleGenerateScene()` - Generate scene
-- `handleReviseScene()` - Revise scene
-- `acceptRevision()` - Apply revision
-- `resetStory()` - Start over
+- `MONGODB_URI` / `MONGODB_DB_NAME`
+- `OPENROUTER_API_KEY`
+- `VENICE_API_KEY`
+- `WRITER_MODEL`
+- `REVISOR_MODEL`
+- `ADULT_MODEL=venice/venice-uncensored` (example Venice path)
+- `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_EXPIRE_MINUTES`
+
+### Frontend `.env`
+
+- `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`
 
 ---
 
-## Design Principles
+## 9) Reliability and Safety Notes
 
-### 1. Human Agency
-- User is the "creative director"
-- AI is collaborative assistant
-- All content is editable
-- User controls progression
-
-### 2. Transparency
-- Clear distinction between human and AI contributions
-- Explicit user actions required
-- No hidden AI modifications
-
-### 3. Ethical Constraints
-- Age-appropriate content generation
-- User maintains authorship
-- Responsible AI assistance
-
-### 4. Research Quality
-- Clean, documented code
-- Type-safe implementation
-- Modular architecture
-- Academic-grade quality
+- Backend now resolves `.env` from backend path explicitly (prevents wrong-CWD config issues).
+- API timeout logic in frontend increased to reduce false timeout errors on slow startup/reload.
+- Sensitive patterns updated in `.gitignore` to reduce secret leakage risk.
 
 ---
 
-## Technology Decisions
+## 10) Testing Status
 
-### Why Next.js?
-- Modern React framework
-- Excellent TypeScript support
-- Built-in optimization
-- Strong ecosystem
+See root `TEST_REPORT.md` for executed tests and planned automated coverage.
 
-### Why TypeScript?
-- Type safety prevents errors
-- Self-documenting code
-- Better IDE support
-- Easier refactoring
+Current confidence comes from:
 
-### Why Tailwind CSS?
-- Rapid development
-- Consistent design
-- No CSS complexity
-- Easy customization
-
-### Why Custom State Management?
-- Simpler than Redux
-- Easier to understand
-- Sufficient for use case
-- Better for research review
+- Runtime endpoint verification (auth + generation + revision)
+- Manual black-box flow checks
+- Lint/build checks during iteration
 
 ---
 
-## Testing Strategy (Future)
+## 11) Known Constraints
 
-### Unit Tests
-- Component rendering
-- Hook state transitions
-- API client functions
-- Utility functions
-
-### Integration Tests
-- Complete workflows
-- API integration
-- Error scenarios
-
-### E2E Tests
-- User journeys
-- Multi-scene creation
-- Revision workflows
+- Passwords are currently stored plain text by explicit project decision.
+  - acceptable for controlled local research only
+  - not production-secure
+- No full automated test suite committed yet (planned next phase).
 
 ---
 
-## Deployment
+## 12) Dissertation Relevance
 
-### Development
-```bash
-npm run dev
-```
+This implementation supports study of:
 
-### Production
-```bash
-npm run build
-npm start
-```
-
-### Hosting Options
-- Vercel (recommended)
-- Netlify
-- Self-hosted
-- Docker
+- human authorship preservation in AI collaboration
+- age-aware content governance
+- practical model orchestration across providers
+- usability of iterative co-writing workflows
 
 ---
 
-## Future Enhancements
+## 13) Status
 
-### Features
-- Story export (PDF, DOCX)
-- Save/load drafts
-- Multiple story management
-- Version history
-- Undo/redo
-- Collaborative editing
-
-### Technical
-- Server-side rendering
-- Progressive Web App
-- Offline support
-- WebSocket updates
-- Internationalization
-
-### Research
-- User analytics
-- Interaction tracking
-- A/B testing
-- Usability studies
-
----
-
-## Documentation
-
-### For Users
-- `QUICKSTART.md` - 5-minute setup guide
-- `WORKFLOW.md` - Step-by-step user journey
-
-### For Developers
-- `README.md` - Complete documentation
-- `ARCHITECTURE.md` - Technical architecture
-- Inline code comments - JSDoc style
-
-### For Researchers
-- This summary document
-- Architecture documentation
-- Clear code structure for review
-
----
-
-## Success Metrics
-
-### Technical
-- ✅ Type-safe codebase
-- ✅ Zero runtime errors in testing
-- ✅ Fast load times (<2s)
-- ✅ Responsive design
-- ✅ Accessible interface
-
-### User Experience
-- ✅ Clear workflow
-- ✅ Intuitive controls
-- ✅ Helpful error messages
-- ✅ Smooth interactions
-
-### Research Quality
-- ✅ Clean code structure
-- ✅ Comprehensive documentation
-- ✅ Modular architecture
-- ✅ Extensible design
-
----
-
-## Known Limitations
-
-### Current Implementation
-- No persistent storage (state lost on refresh)
-- Single story at a time
-- No export functionality
-- No collaborative features
-- No undo/redo
-
-### By Design
-- Requires backend connection
-- Sequential scene generation
-- No fully automated mode
-
----
-
-## Support & Maintenance
-
-### Getting Help
-- Check `README.md` for detailed docs
-- Review `QUICKSTART.md` for setup issues
-- Examine `ARCHITECTURE.md` for technical details
-- Read inline code comments
-
-### Common Issues
-- Backend connection: Check `.env` configuration
-- Port conflicts: Use `npm run dev -- -p 3001`
-- Build errors: Clear cache with `rm -rf .next node_modules && npm install`
-
----
-
-## Academic Context
-
-### Research Questions Addressed
-1. How can AI assist storytelling while preserving human authorship?
-2. What interface design supports effective human-AI co-creation?
-3. How can age-adaptive content be generated ethically?
-4. What level of user control is optimal for creative tasks?
-
-### Ethical Considerations
-- User maintains creative control
-- AI role is clearly defined
-- Age-appropriate content filtering
-- Transparent AI involvement
-- No deceptive practices
-
-### Contribution to Field
-- Practical implementation of co-creative AI
-- User-centered design for AI assistance
-- Ethical framework for narrative generation
-- Extensible platform for future research
-
----
-
-## Conclusion
-
-This frontend provides a solid foundation for researching AI-assisted storytelling. The clean architecture, comprehensive documentation, and user-centered design make it suitable for both academic evaluation and practical use.
-
-The system successfully demonstrates how AI can enhance human creativity without replacing human authorship, providing a transparent and ethical framework for co-creative narrative generation.
-
----
-
-## Quick Reference
-
-### Start Development
-```bash
-npm run dev
-```
-
-### Build for Production
-```bash
-npm run build
-```
-
-### Run Tests (when implemented)
-```bash
-npm test
-```
-
-### Check Types
-```bash
-npx tsc --noEmit
-```
-
-### Format Code
-```bash
-npx prettier --write .
-```
-
----
-
-**Project Status:** ✅ Complete and ready for use
-
-**Last Updated:** March 2026
-
-**Maintainer:** [Your Name/Contact]
-
-**License:** Academic Research Project
+**Current status:** Active, functional prototype with full-stack auth + generation flow.  
+**Last updated:** April 2026 (runtime-aligned summary).

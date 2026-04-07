@@ -1,52 +1,58 @@
-# AI Story Co-Creation System - Frontend
+# AI Story Co-Creation - Frontend
 
-This is the frontend application for the AI Story Co-Creation System, a research-grade interface for age-adaptive and ethically constrained narrative generation.
+Next.js frontend for the Wan-Shi Tong co-writing system.  
+Users authenticate, generate outlines/scenes, revise output, and export text to PDF.
 
-## Overview
+## Current Features
 
-The frontend provides a structured storytelling workflow that guides users through:
+- Login and sign-up UI (`/login`)
+- JWT session handling in browser (`localStorage`)
+- Protected writing workspace (`AuthGuard`)
+- Story setup (age band, genre, seed)
+- Outline generation with beats
+- Scene generation and revision flow
+- Adult genre visibility controls in UI (`gore`, `erotic` for 16+)
+- Export generated content to PDF
 
-1. **Story Setup** - Define age band, genre, and seed idea
-2. **Outline Generation** - AI generates structured story outline with beats
-3. **Scene Writing** - Generate and edit individual scenes
-4. **AI Revision** - Request AI-assisted revisions with feedback controls
-5. **Story Iteration** - Continue building the narrative scene by scene
+## Stack
 
-The user maintains creative control as the "creative director" while the AI assists with generation and revision.
-
-## Technology Stack
-
-- **Next.js 14** - React framework with App Router
-- **TypeScript** - Type-safe development
-- **React 18** - UI library
-- **Tailwind CSS** - Utility-first styling
-- **FastAPI Backend** - RESTful API communication
+- Next.js 14 (App Router)
+- React 18
+- TypeScript
+- Tailwind CSS
+- jsPDF (PDF export)
 
 ## Project Structure
 
-```
+```text
 frontend/
-├── app/                    # Next.js App Router
-│   ├── page.tsx           # Main application page
-│   ├── layout.tsx         # Root layout with metadata
-│   └── globals.css        # Global styles
-├── components/            # React components
-│   ├── StorySetupForm.tsx      # Story configuration form
-│   ├── OutlineViewer.tsx       # Outline and beats display
-│   ├── SceneWriter.tsx         # Scene editing interface
-│   ├── RevisionPanel.tsx       # Revision feedback controls
-│   └── StoryWorkspace.tsx      # Main orchestration component
-├── lib/                   # Utility libraries
-│   ├── api.ts            # API client for backend communication
-│   └── storyState.ts     # State management utilities
-├── types/                 # TypeScript type definitions
-│   └── story.ts          # Core story types and interfaces
-├── hooks/                 # Custom React hooks
-│   └── useStoryState.ts  # Story state management hook
-└── styles/                # Additional styles (if needed)
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx
+│   ├── login/page.tsx
+│   └── globals.css
+├── components/
+│   ├── Providers.tsx
+│   ├── AuthGuard.tsx
+│   ├── StoryWorkspace.tsx
+│   ├── StorySetupForm.tsx
+│   ├── OutlineViewer.tsx
+│   ├── SceneWriter.tsx
+│   └── RevisionPanel.tsx
+├── contexts/
+│   └── AuthContext.tsx
+├── hooks/
+│   └── useStoryState.ts
+├── lib/
+│   ├── api.ts
+│   ├── authStorage.ts
+│   └── storyState.ts
+└── types/
+    ├── story.ts
+    └── auth.ts
 ```
 
-## Installation
+## Setup
 
 1. Install dependencies:
 
@@ -54,128 +60,62 @@ frontend/
 npm install
 ```
 
-2. Create environment configuration:
-
-```bash
-cp .env.example .env
-```
-
-3. Configure the API base URL in `.env`:
+2. Configure environment:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-## Development
-
-Start the development server:
+3. Run:
 
 ```bash
 npm run dev
 ```
 
-The application will be available at `http://localhost:3000`
+Open: `http://localhost:3000`
 
-## Environment Variables
+## Backend API Contract
 
-- `NEXT_PUBLIC_API_BASE_URL` - Base URL for the FastAPI backend (default: `http://localhost:8000`)
+### Public endpoints
 
-## API Integration
+- `GET /health`
+- `POST /auth/register`
+- `POST /auth/login`
 
-The frontend communicates with the FastAPI backend through the following endpoints:
+### Authenticated endpoints (Bearer token)
 
-- `GET /health` - Health check
-- `POST /generate/outline` - Generate story outline from seed
-- `POST /generate/scene` - Generate a specific scene
-- `POST /revise/scene` - Revise scene based on feedback
+- `GET /auth/me`
+- `POST /generate/outline`
+- `POST /generate/scene`
+- `POST /revise/scene`
 
-All API calls are handled through the `lib/api.ts` client with proper error handling.
+`lib/api.ts` injects the bearer token for protected endpoints automatically.
 
-## State Management
+## Auth and Session Notes
 
-The application uses a custom React hook (`useStoryState`) for centralized state management without external libraries. The story state includes:
+- Successful login/register stores `access_token` in `localStorage`.
+- App bootstraps user state with `/auth/me`.
+- If unauthenticated, workspace redirects to `/login`.
 
-- Story setup (age band, genre, seed)
-- Generated outline and beats
-- Current scene content
-- Revision history and feedback
+## UI Policy Notes
 
-## Component Architecture
+- Under-16 users do not see adult genres in setup form.
+- Backend enforces the same rule server-side for security.
 
-### StorySetupForm
-Captures initial story parameters with dropdowns for age band and genre, plus a textarea for the seed idea.
+## Scripts
 
-### OutlineViewer
-Displays the generated outline text and structured story beats. Provides button to generate the first scene.
+- `npm run dev` - start dev server
+- `npm run build` - production build
+- `npm start` - run production build
 
-### SceneWriter
-Shows the current scene with an editable textarea. Users can modify AI-generated content directly. Includes button to generate the next scene.
+## Troubleshooting
 
-### RevisionPanel
-Provides feedback controls for:
-- Pacing (faster/slower/same)
-- Tone (warmer/darker/funnier/more mysterious/same)
-- Vocabulary (simpler/same/richer)
-- Additional notes (free-form text)
+- If build cache/chunk errors occur, clear `.next` and rebuild.
+- Ensure backend is running on the URL set in `NEXT_PUBLIC_API_BASE_URL`.
+- Verify token/session by checking `/auth/me` returns `200`.
 
-Displays revised text and allows users to accept revisions.
+## Related Docs
 
-### StoryWorkspace
-Main orchestration component that manages the workflow and coordinates all child components.
-
-## Styling
-
-The application uses Tailwind CSS with a clean, academic design:
-
-- Minimal color palette focused on blues and grays
-- Clear visual hierarchy
-- Responsive layout with grid system
-- Accessible form controls
-- Professional typography
-
-## Type Safety
-
-All components and functions are fully typed with TypeScript:
-
-- `types/story.ts` - Core domain types
-- Strict type checking enabled
-- No `any` types in production code
-- Full IDE autocomplete support
-
-## Building for Production
-
-Build the application:
-
-```bash
-npm run build
-```
-
-Start the production server:
-
-```bash
-npm start
-```
-
-## Code Quality
-
-The codebase follows these principles:
-
-- **Modularity** - Clear separation of concerns
-- **Type Safety** - Comprehensive TypeScript coverage
-- **Documentation** - JSDoc comments on all major functions
-- **Maintainability** - Clean, readable code suitable for academic review
-- **Simplicity** - No unnecessary abstractions or dependencies
-
-## Research Context
-
-This frontend is designed for a dissertation project on AI-assisted storytelling. Key research considerations:
-
-- **Human Agency** - User maintains creative control throughout
-- **Age Adaptation** - Content generation respects age-appropriate constraints
-- **Ethical Constraints** - System designed with responsible AI principles
-- **Transparency** - Clear distinction between human and AI contributions
-- **Iterative Co-Creation** - Structured workflow supports collaborative authorship
-
-## License
-
-This project is part of academic research. Please consult with the project owner regarding usage and distribution.
+- `PROJECT_SUMMARY.md` - high-level implementation summary
+- `ARCHITECTURE.md` - technical architecture details
+- root `TEST_REPORT.md` - testing performed and planned
