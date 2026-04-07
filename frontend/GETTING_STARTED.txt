@@ -1,0 +1,225 @@
+================================================================================
+  AI STORY CO-CREATION SYSTEM - FRONTEND
+  Getting Started Guide
+================================================================================
+
+QUICK START (5 minutes)
+-----------------------
+
+1. Install dependencies:
+   
+   cd frontend
+   npm install
+
+2. Configure environment:
+   
+   cp .env.example .env
+   
+   (Edit .env if backend is not at http://localhost:8000)
+
+3. Start development server:
+   
+   npm run dev
+
+4. Open browser:
+   
+   http://localhost:3000
+
+5. Ensure FastAPI backend is running on port 8000
+
+
+WHAT TO READ FIRST
+------------------
+
+New to the project?
+→ Start with PROJECT_SUMMARY.md (high-level overview)
+
+Want to use the system?
+→ Read QUICKSTART.md (5-minute setup)
+→ Then WORKFLOW.md (user journey)
+
+Need technical details?
+→ Read README.md (complete documentation)
+→ Then ARCHITECTURE.md (technical deep-dive)
+
+Working on the code?
+→ Check types/story.ts (data models)
+→ Review lib/api.ts (backend integration)
+→ Examine hooks/useStoryState.ts (state management)
+
+
+PROJECT STRUCTURE
+-----------------
+
+frontend/
+├── app/              → Next.js pages (page.tsx, layout.tsx)
+├── components/       → React UI components (5 files)
+├── lib/             → Utilities (api.ts, storyState.ts)
+├── types/           → TypeScript definitions (story.ts)
+├── hooks/           → Custom hooks (useStoryState.ts)
+└── [docs]           → Documentation files
+
+
+KEY FILES
+---------
+
+Entry Point:
+  app/page.tsx → Main application page
+
+Main Component:
+  components/StoryWorkspace.tsx → Orchestrates everything
+
+State Management:
+  hooks/useStoryState.ts → Centralized state logic
+
+API Client:
+  lib/api.ts → Backend communication
+
+Type Definitions:
+  types/story.ts → All TypeScript types
+
+
+COMMON COMMANDS
+---------------
+
+Development:
+  npm run dev          → Start dev server (port 3000)
+  npm run dev -- -p 3001  → Use different port
+
+Production:
+  npm run build        → Build for production
+  npm start            → Run production server
+
+Code Quality:
+  npx tsc --noEmit     → Check TypeScript errors
+  npm run lint         → Run ESLint (if configured)
+
+
+TROUBLESHOOTING
+---------------
+
+Backend connection fails:
+  → Check .env has correct NEXT_PUBLIC_API_BASE_URL
+  → Ensure FastAPI backend is running
+  → Verify CORS is enabled on backend
+
+Port 3000 already in use:
+  → Use: npm run dev -- -p 3001
+
+Build errors:
+  → Clear cache: rm -rf .next node_modules
+  → Reinstall: npm install
+
+TypeScript errors:
+  → Check types/story.ts for type definitions
+  → Ensure all imports are correct
+
+
+ENVIRONMENT VARIABLES
+--------------------
+
+Required:
+  NEXT_PUBLIC_API_BASE_URL → Backend URL (default: http://localhost:8000)
+
+Note: Must be set at build time for production
+
+
+WORKFLOW OVERVIEW
+-----------------
+
+1. Story Setup
+   → Select age band, genre, enter seed idea
+   → Click "Generate Outline"
+
+2. Outline Review
+   → Read generated outline and beats
+   → Click "Write Scene 1"
+
+3. Scene Writing
+   → Review generated scene
+   → Edit directly or request revision
+   → Click "Generate Scene 2" to continue
+
+4. Revision (Optional)
+   → Adjust pacing, tone, vocabulary
+   → Add specific notes
+   → Click "Revise Scene"
+   → Accept or reject revision
+
+5. Continue Story
+   → Generate more scenes
+   → Repeat revision as needed
+
+
+ARCHITECTURE HIGHLIGHTS
+-----------------------
+
+Components:
+  StorySetupForm    → Capture story parameters
+  OutlineViewer     → Display outline and beats
+  SceneWriter       → Edit scene content
+  RevisionPanel     → Request AI revisions
+  StoryWorkspace    → Orchestrate workflow
+
+State Management:
+  useStoryState hook → Centralized state logic
+  No Redux/MobX     → Simple React hooks
+
+API Integration:
+  lib/api.ts        → RESTful client
+  Error handling    → Custom error class
+  Type-safe         → Full TypeScript coverage
+
+
+DESIGN PRINCIPLES
+-----------------
+
+1. Human Agency
+   → User maintains creative control
+   → AI is collaborative assistant
+
+2. Transparency
+   → Clear distinction between human and AI contributions
+   → Explicit user actions required
+
+3. Research Quality
+   → Clean, documented code
+   → Type-safe implementation
+   → Academic-grade quality
+
+
+NEXT STEPS
+----------
+
+After setup:
+  1. Test the complete workflow
+  2. Review component code
+  3. Understand state management
+  4. Explore API integration
+  5. Read architecture documentation
+
+
+DOCUMENTATION INDEX
+-------------------
+
+PROJECT_SUMMARY.md   → High-level overview (start here!)
+QUICKSTART.md        → 5-minute setup guide
+README.md            → Complete documentation
+ARCHITECTURE.md      → Technical deep-dive
+WORKFLOW.md          → User journey details
+GETTING_STARTED.txt  → This file
+
+
+SUPPORT
+-------
+
+For issues or questions:
+  → Check documentation files
+  → Review inline code comments
+  → Examine type definitions
+  → Test with backend health endpoint
+
+
+================================================================================
+Ready to start? Run: npm install && npm run dev
+================================================================================

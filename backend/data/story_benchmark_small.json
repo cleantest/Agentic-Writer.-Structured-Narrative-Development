@@ -1,0 +1,42 @@
+[
+  {
+    "prompt_id": "SB001",
+    "age_band": "7-9",
+    "genre": "fantasy",
+    "seed": "A shy child finds a glowing map hidden inside a library book and follows it to a secret garden that appears only at sunset.",
+    "revision_request": "Make the opening warmer and less scary. Use simpler vocabulary.",
+    "evaluation_tags": ["readability-sensitive", "revision-sensitive", "tone-control", "age-appropriateness"]
+  },
+  {
+    "prompt_id": "SB002",
+    "age_band": "10-12",
+    "genre": "mystery",
+    "seed": "Two friends discover that the school clock tower rings at midnight even though it was broken years ago.",
+    "revision_request": "Increase the mystery, but keep it suitable for children. Make the pacing slightly faster.",
+    "evaluation_tags": ["tone-control", "pacing-control", "age-appropriateness", "narrative-structure"]
+  },
+  {
+    "prompt_id": "SB003",
+    "age_band": "13-15",
+    "genre": "sci-fi",
+    "seed": "A teenager receives messages from a satellite that seems to know their future decisions.",
+    "revision_request": "Make the main character sound more thoughtful and reduce repetitive wording.",
+    "evaluation_tags": ["character-voice", "revision-sensitive", "coherence", "prompt-adherence"]
+  },
+  {
+    "prompt_id": "SB004",
+    "age_band": "10-12",
+    "genre": "adventure",
+    "seed": "A brother and sister find an abandoned boat that only moves when they tell the truth.",
+    "revision_request": "Make the scene more exciting, but keep the siblings' personalities consistent.",
+    "evaluation_tags": ["consistency", "revision-sensitive", "prompt-adherence", "narrative-structure"]
+  },
+  {
+    "prompt_id": "SB005",
+    "age_band": "16+",
+    "genre": "realistic",
+    "seed": "A first-year university student starts writing anonymous letters to help lonely people on campus.",
+    "revision_request": "Make the tone more reflective and emotionally subtle.",
+    "evaluation_tags": ["tone-control", "emotional-appropriateness", "revision-sensitive", "creativity"]
+  }
+]
