@@ -14,6 +14,7 @@ interface UseStoryStateReturn {
   handleGenerateScene: (sceneNumber: number) => Promise<void>;
   handleReviseScene: (feedback: Feedback) => Promise<void>;
   acceptRevision: () => void;
+  updateCurrentSceneText: (text: string) => void;
   clearError: () => void;
   resetStory: () => void;
 }
@@ -42,7 +43,19 @@ export function useStoryState(): UseStoryStateReturn {
     try {
       const response = await generateOutline({ age_band, genre, seed });
       const beats = createStoryBeats(response.beats);
-      setStory((prev) => ({ ...prev, age_band, genre, seed, outline: response.outline, beats }));
+      setStory((prev) => ({
+        ...prev,
+        age_band,
+        genre,
+        seed,
+        outline: response.outline,
+        beats,
+        scene_number: 1,
+        scene_text: null,
+        scenes: [],
+        revised_text: null,
+        feedback: null,
+      }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate outline');
     } finally {
@@ -58,14 +71,40 @@ export function useStoryState(): UseStoryStateReturn {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await generateScene({ age_band: story.age_band, genre: story.genre, outline: story.outline, scene_number: sceneNumber });
-      setStory((prev) => ({ ...prev, scene_number: response.scene_number, scene_text: response.scene_text, revised_text: null }));
+      const previousScenes = story.scenes
+        .filter((s) => s.scene_number < sceneNumber)
+        .sort((a, b) => a.scene_number - b.scene_number)
+        .map((s) => s.scene_text);
+      const response = await generateScene({
+        age_band: story.age_band,
+        genre: story.genre,
+        outline: story.outline,
+        scene_number: sceneNumber,
+        previous_scenes: previousScenes.length > 0 ? previousScenes : undefined,
+      });
+      setStory((prev) => {
+        const existingIndex = prev.scenes.findIndex((s) => s.scene_number === response.scene_number);
+        const nextScenes = [...prev.scenes];
+        if (existingIndex >= 0) {
+          nextScenes[existingIndex] = { scene_number: response.scene_number, scene_text: response.scene_text };
+        } else {
+          nextScenes.push({ scene_number: response.scene_number, scene_text: response.scene_text });
+          nextScenes.sort((a, b) => a.scene_number - b.scene_number);
+        }
+        return {
+          ...prev,
+          scene_number: response.scene_number,
+          scene_text: response.scene_text,
+          scenes: nextScenes,
+          revised_text: null,
+        };
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate scene');
     } finally {
       setIsLoading(false);
     }
-  }, [story.age_band, story.genre, story.outline]);
+  }, [story.age_band, story.genre, story.outline, story.scenes]);
 
   const handleReviseScene = useCallback(async (feedback: Feedback) => {
     if (!story.age_band || !story.genre || !story.scene_text) {
@@ -86,13 +125,44 @@ export function useStoryState(): UseStoryStateReturn {
 
   const acceptRevision = useCallback(() => {
     if (story.revised_text) {
-      setStory((prev) => ({ ...prev, scene_text: prev.revised_text, revised_text: null }));
+      setStory((prev) => {
+        const revised = prev.revised_text;
+        if (!revised) return prev;
+        const existingIndex = prev.scenes.findIndex((s) => s.scene_number === prev.scene_number);
+        const nextScenes = [...prev.scenes];
+        if (existingIndex >= 0) {
+          nextScenes[existingIndex] = { scene_number: prev.scene_number, scene_text: revised };
+        } else {
+          nextScenes.push({ scene_number: prev.scene_number, scene_text: revised });
+          nextScenes.sort((a, b) => a.scene_number - b.scene_number);
+        }
+        return {
+          ...prev,
+          scene_text: revised,
+          scenes: nextScenes,
+          revised_text: null,
+        };
+      });
     }
   }, [story.revised_text]);
+
+  const updateCurrentSceneText = useCallback((text: string) => {
+    setStory((prev) => {
+      const existingIndex = prev.scenes.findIndex((s) => s.scene_number === prev.scene_number);
+      const nextScenes = [...prev.scenes];
+      if (existingIndex >= 0) {
+        nextScenes[existingIndex] = { scene_number: prev.scene_number, scene_text: text };
+      } else if (text.trim()) {
+        nextScenes.push({ scene_number: prev.scene_number, scene_text: text });
+        nextScenes.sort((a, b) => a.scene_number - b.scene_number);
+      }
+      return { ...prev, scene_text: text, scenes: nextScenes };
+    });
+  }, []);
 
   const clearError = useCallback(() => setError(null), []);
   const resetStory = useCallback(() => { setStory(createInitialStoryState()); setError(null); }, []);
 
-  return { story, isLoading, error, updateSetup, handleGenerateOutline, handleGenerateScene, handleReviseScene, acceptRevision, clearError, resetStory };
+  return { story, isLoading, error, updateSetup, handleGenerateOutline, handleGenerateScene, handleReviseScene, acceptRevision, updateCurrentSceneText, clearError, resetStory };
 }
 

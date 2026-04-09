@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24 * 7
     venice_api_key: str = ""
+    venice_fallback_model: str = "venice/venice-uncensored"
+    trinity_fallback_timeout_seconds: int = 35
 
     host: str = "127.0.0.1"
     port: int = 8000

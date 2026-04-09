@@ -17,6 +17,7 @@ export function createInitialStoryState(): StoryState {
     beats: [],
     scene_number: 1,
     scene_text: null,
+    scenes: [],
     revised_text: null,
     feedback: null,
   };

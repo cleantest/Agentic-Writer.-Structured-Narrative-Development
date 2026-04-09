@@ -13,16 +13,18 @@ import owlet from './owlet.jpg';
 
 export default function StoryWorkspace() {
   const { user, logout } = useAuth();
-  const { story, isLoading, error, handleGenerateOutline, handleGenerateScene, handleReviseScene, acceptRevision, clearError, resetStory } = useStoryState();
+  const { story, isLoading, error, handleGenerateOutline, handleGenerateScene, handleReviseScene, acceptRevision, updateCurrentSceneText, clearError, resetStory } = useStoryState();
 
   const handleSetupSubmit = async (age_band: AgeBand, genre: Genre, seed: string) => {
     await handleGenerateOutline({ age_band, genre, seed });
   };
 
-  const handleSceneChange = () => {};
+  const handleSceneChange = (text: string) => {
+    updateCurrentSceneText(text);
+  };
 
   const showAdultGenres = !!user && user.age >= 16;
-  const canExport = !!(story.outline || story.scene_text || story.revised_text);
+  const canExport = !!(story.outline || story.scenes.length > 0 || story.scene_text || story.revised_text);
 
   const handleExportPdf = async () => {
     const { jsPDF } = await import('jspdf');
@@ -62,8 +64,14 @@ export default function StoryWorkspace() {
       const beatsText = story.beats.map((b) => `${b.order}. ${b.description}`).join('\n');
       addSection('Story Beats', beatsText);
     }
-    addSection(`Scene ${story.scene_number}`, story.scene_text ?? '');
-    addSection('Revised Scene', story.revised_text ?? '');
+    if (story.scenes.length > 0) {
+      for (const scene of story.scenes) {
+        addSection(`Scene ${scene.scene_number}`, scene.scene_text);
+      }
+    } else {
+      addSection(`Scene ${story.scene_number}`, story.scene_text ?? '');
+    }
+    addSection('Unaccepted Revised Scene (Draft)', story.revised_text ?? '');
 
     const filename = `story-export-${new Date().toISOString().slice(0, 10)}.pdf`;
     doc.save(filename);

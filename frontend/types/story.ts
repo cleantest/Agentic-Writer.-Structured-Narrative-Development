@@ -38,6 +38,11 @@ export interface StoryBeat {
   order: number;
 }
 
+export interface StoryScene {
+  scene_number: number;
+  scene_text: string;
+}
+
 /**
  * Complete story state model
  * Tracks the entire co-creation workflow from setup to revision
@@ -55,6 +60,7 @@ export interface StoryState {
   // Scene writing phase
   scene_number: number; // Current scene being worked on
   scene_text: string | null; // Generated scene content
+  scenes: StoryScene[]; // All generated/edited scenes
   
   // Revision phase
   revised_text: string | null; // AI-revised scene content

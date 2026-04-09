@@ -435,13 +435,45 @@ class OpenRouterProvider:
         """
         from app.models.pipeline_types import StageOutput
 
-        text, meta = await self.generate_with_metadata(
-            model=model,
-            messages=[{"role": "user", "content": prompt}],
-            temperature=temperature,
-            max_tokens=max_tokens,
-            system_prompt=system_prompt,
-        )
+        request_messages = [{"role": "user", "content": prompt}]
+        fallback_model = settings.venice_fallback_model
+        timeout_s = settings.trinity_fallback_timeout_seconds
+        is_trinity_request = "trinity" in model.lower()
+
+        if is_trinity_request:
+            try:
+                text, meta = await asyncio.wait_for(
+                    self.generate_with_metadata(
+                        model=model,
+                        messages=request_messages,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        system_prompt=system_prompt,
+                    ),
+                    timeout=timeout_s,
+                )
+            except asyncio.TimeoutError:
+                logger.warning(
+                    "Primary model '%s' exceeded %ss; falling back to '%s'.",
+                    model,
+                    timeout_s,
+                    fallback_model,
+                )
+                text, meta = await self.generate_with_metadata(
+                    model=fallback_model,
+                    messages=request_messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    system_prompt=system_prompt,
+                )
+        else:
+            text, meta = await self.generate_with_metadata(
+                model=model,
+                messages=request_messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                system_prompt=system_prompt,
+            )
 
         return StageOutput(
             stage_name=stage_name,
