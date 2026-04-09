@@ -140,6 +140,7 @@ This document describes the frontend architecture for the AI Story Co-Creation S
 - `handleGenerateScene()` - Generate specific scene
 - `handleReviseScene()` - Revise scene with feedback
 - `acceptRevision()` - Apply revised text
+- `updateCurrentSceneText()` - Persist direct scene edits into scene history
 - `clearError()` - Dismiss error messages
 - `resetStory()` - Start new story
 
@@ -214,9 +215,22 @@ useStoryState.handleGenerateScene(N)
   ↓
 api.generateScene() → POST /generate/scene
   ↓
-Response → Update state with scene_text
+Response → Update state with scene_text + scenes[]
   ↓
 SceneWriter renders → Display editable scene
+```
+
+### Provider Fallback Flow
+```text
+Frontend generation request
+  ↓
+FastAPI pipeline calls provider.complete()
+  ↓
+If model contains "trinity", wait up to TRINITY_FALLBACK_TIMEOUT_SECONDS (20)
+  ↓
+On timeout → retry same prompt with VENICE_FALLBACK_MODEL
+  ↓
+Return first successful output to frontend
 ```
 
 ### Revision Flow

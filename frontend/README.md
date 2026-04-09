@@ -12,6 +12,7 @@ Users authenticate, generate outlines/scenes, revise output, and export text to 
 - Outline generation with beats
 - Scene generation and revision flow
 - Adult genre visibility controls in UI (`gore`, `erotic` for 16+)
+- Backend model fallback support (Trinity primary with Venice fallback after timeout)
 - Export generated content to PDF
 
 ## Stack
@@ -118,4 +119,5 @@ Open: `http://localhost:3000`
 
 - `PROJECT_SUMMARY.md` - high-level implementation summary
 - `ARCHITECTURE.md` - technical architecture details
+- backend `README.md` - provider routing and fallback configuration
 - root `TEST_REPORT.md` - testing performed and planned

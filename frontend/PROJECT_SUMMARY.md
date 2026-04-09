@@ -27,6 +27,7 @@ Build and evaluate a human-AI co-writing platform where:
 - **LLM Access:**
   - OpenRouter for standard model paths
   - Venice direct endpoint for `venice/...` model paths
+  - Trinity timeout fallback to Venice for slow Trinity requests
 - **Export:** Client-side PDF via `jspdf`
 
 ---
@@ -64,6 +65,9 @@ Build and evaluate a human-AI co-writing platform where:
 - Scene word cap set to ~1200 words
 - Adult genres use adult model path (Venice)
 - Revision for adult genres also routed to adult/Venice model
+- Trinity requests use timeout fallback:
+  - `TRINITY_FALLBACK_TIMEOUT_SECONDS=20`
+  - fallback to `VENICE_FALLBACK_MODEL` (`venice/venice-uncensored`)
 
 ### Usability
 
@@ -171,6 +175,8 @@ backend/
 - `WRITER_MODEL`
 - `REVISOR_MODEL`
 - `ADULT_MODEL=venice/venice-uncensored` (example Venice path)
+- `VENICE_FALLBACK_MODEL=venice/venice-uncensored`
+- `TRINITY_FALLBACK_TIMEOUT_SECONDS=20`
 - `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_EXPIRE_MINUTES`
 
 ### Frontend `.env`
@@ -183,6 +189,7 @@ backend/
 
 - Backend now resolves `.env` from backend path explicitly (prevents wrong-CWD config issues).
 - API timeout logic in frontend increased to reduce false timeout errors on slow startup/reload.
+- Provider-level Trinity timeout fallback added to reduce failed/slow generation UX.
 - Sensitive patterns updated in `.gitignore` to reduce secret leakage risk.
 
 ---

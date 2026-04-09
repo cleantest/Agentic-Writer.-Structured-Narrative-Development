@@ -14,6 +14,7 @@ The project is a web-based AI co-writing system:
 - **LLM providers**:
   - OpenRouter for standard models
   - Venice for adult model paths (`venice/...`)
+  - Venice as timeout fallback for Trinity requests
 - **Auth**: JWT bearer tokens
 - **Policy**: `gore` and `erotic` are restricted to users age **16+**
 
@@ -85,6 +86,7 @@ The project is a web-based AI co-writing system:
   Provider routing:
   - OpenRouter default
   - Venice when model starts with `venice/`
+  - Trinity timeout fallback to `VENICE_FALLBACK_MODEL` after `TRINITY_FALLBACK_TIMEOUT_SECONDS`
 - `app/policies/genre_access.py`  
   Age gate for adult genres
 
@@ -106,6 +108,10 @@ Stored in MongoDB Atlas:
 - Adult genres (`gore`, `erotic`):
   - writer: `ADULT_MODEL`
   - revision: `ADULT_MODEL` (Venice path supported)
+- Timeout fallback behavior:
+  - Trigger condition: selected model name contains `trinity`
+  - Timeout: `TRINITY_FALLBACK_TIMEOUT_SECONDS` (currently `20`)
+  - Fallback target: `VENICE_FALLBACK_MODEL` (default `venice/venice-uncensored`)
 
 ---
 
@@ -138,7 +144,8 @@ On each request backend:
 2. Loads user from Mongo
 3. Applies genre policy (`age >= 16` for adult genres)
 4. Executes pipeline
-5. Returns generated text
+5. If Trinity exceeds timeout, falls back to Venice
+6. Returns generated text
 
 ### 4.4 Error semantics
 
@@ -191,6 +198,7 @@ Frontend -> updates scene state
 - [x] JWT-protected generation routes
 - [x] Adult genre restriction (`age >= 16`) enforced server-side
 - [x] Adult model path supports Venice (`venice/...` + `VENICE_API_KEY`)
+- [x] Trinity requests auto-fallback to Venice after timeout
 - [x] Frontend guards unauthenticated users
 - [x] Frontend hides adult options for under-16 users
 - [x] Export-to-PDF available in workspace

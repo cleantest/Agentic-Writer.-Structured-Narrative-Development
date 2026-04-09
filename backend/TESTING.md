@@ -184,6 +184,14 @@ Tests verify that the system handles failures gracefully rather than crashing.
 - LLM returns empty content → `ValueError` is raised and caught, `500` returned to client
 - LLM API is unreachable → connection error is caught, `500` returned with descriptive message
 - Experiment runner: LLM failure on one prompt → error recorded in output, next prompt continues
+- Trinity timeout fallback:
+  - Configure `WRITER_MODEL` or `REVISOR_MODEL` to a Trinity model path
+  - Configure `TRINITY_FALLBACK_TIMEOUT_SECONDS=20`
+  - Trigger a slow request and assert logs include fallback warning and Venice request:
+    - `Primary model '<trinity-model>' exceeded 20s; falling back to '<venice-model>'`
+  - Assert endpoint still returns `200` with generated text
+- Non-Trinity control:
+  - Configure a non-Trinity model and assert timeout fallback is not triggered
 
 **Frontend:**
 - Backend returns `500` → error message displayed to user, UI remains usable
@@ -198,6 +206,7 @@ Some aspects of the system require manual verification that cannot be fully auto
 
 **Areas covered manually:**
 - End-to-end user journey: setup form → outline → scene → revision → viewing output
+- End-to-end fallback path: setup/generate with Trinity primary, verify automatic Venice fallback at 20 seconds
 - Age-appropriateness of generated content (subjective, requires human judgement)
 - UI responsiveness and layout across screen sizes
 - Correct display of long story text without overflow or truncation
